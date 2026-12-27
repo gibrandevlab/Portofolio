@@ -117,12 +117,36 @@
   <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
 
   <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/incursion.css">
 </head>
 <body>
 
   <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-full" style="background:var(--ink);color:var(--on-ink)">
     Lewati ke konten
   </a>
+
+  <!-- INTRO PARALLAX: INCURSION -->
+  <div class="inc">
+    <div class="inc-stage">
+      <img class="inc-layer" data-n="1" data-zoom="0.14" data-move="-0.04" data-depth="6" src="img/incursion/layer-1.webp" alt="">
+      <img class="inc-layer" data-n="2" data-zoom="0.72" data-move="0.24" data-depth="12" src="img/incursion/layer-2.webp" alt="">
+      <img class="inc-layer" data-n="3" data-zoom="0.45" data-move="0.06" data-depth="18" src="img/incursion/layer-3.webp" alt="">
+      <img class="inc-layer" data-n="4" data-zoom="0.25" data-move="0.04" data-depth="12" src="img/incursion/layer-4.webp" alt="">
+      <img class="inc-layer" data-n="5" data-zoom="0.55" data-move="0.08" data-depth="22" src="img/incursion/layer-5.webp" alt="">
+      <img class="inc-layer" data-n="6" data-zoom="0.95" data-move="-0.42" data-depth="42" src="img/incursion/layer-6.webp" alt="">
+      <img class="inc-layer" data-n="7" data-zoom="1.55" data-move="0.28" data-depth="32" src="img/incursion/layer-7.webp" alt="">
+      <div class="inc-vignette" aria-hidden="true"></div>
+      <div class="inc-title" aria-hidden="true">
+        <span class="inc-title-name">Afwan Gibran</span>
+        <span class="inc-title-sub">Full-Stack Developer</span>
+      </div>
+      <div class="inc-glow" aria-hidden="true"></div>
+      <div class="inc-white" aria-hidden="true"></div>
+      <span class="inc-cue" aria-hidden="true">Scroll ↓</span>
+      <a class="inc-skip" href="#main-content">Lewati intro ↓</a>
+    </div>
+  </div>
+  <div class="inc-after" aria-hidden="true"></div>
 
   <!-- NAVBAR -->
   <header id="site-navbar" class="sticky top-0 z-40 w-full h-12 navbar-glass transition-colors duration-200">
@@ -473,5 +497,6 @@
   </script>
   <script src="js/main.js"></script>
   <script src="js/interactions.js"></script>
+  <script src="js/incursion.js"></script>
 </body>
 </html>
