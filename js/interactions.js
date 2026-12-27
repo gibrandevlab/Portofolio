@@ -1,0 +1,369 @@
+
+          var clipStart =
+            anchor === 'tl' ? 'inset(0 100% 100% 0)' :
+            anchor === 'tr' ? 'inset(0 0 100% 100%)' :
+            anchor === 'bl' ? 'inset(100% 100% 0 0)' :
+                              'inset(100% 0 0 100%)';
+
+          var dur = clamp(500 + (r.w + r.h) * 0.22, 540, 1020);
+          var f = makeFrame(st.person, r);
+          cu.f = f;
+
+          var start = startPointNear(sx, sy);
+          place(cu.c, start.x, start.y);
+          cu.c.classList.add('is-on');
+          flyCurved(cu.c, start.x, start.y, sx, sy, flyMs);
+
+          setTimeout(function () {
+            setTool(cu.c, 'crosshair');
+            f.classList.add('is-on');
+
+            var fa = f.animate(
+              [
+                { left: sx + 'px', top: sy + 'px', width: '0px', height: '0px' },
+                { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px' }
+              ],
+              { duration: dur, easing: EASE_IO, fill: 'forwards' }
+            );
+            fa.onfinish = function () {
+              f.style.left = r.x + 'px'; f.style.top = r.y + 'px';
+              f.style.width = r.w + 'px'; f.style.height = r.h + 'px';
+              fa.cancel();
+              f.classList.add('is-built');
+            };
+
+            flyCurved(cu.c, sx, sy, ex, ey, dur, 12);
+
+            var ea = el.animate(
+              [
+                { clipPath: clipStart, opacity: 1 },
+                { clipPath: 'inset(0 0% 0% 0)', opacity: 1 }
+              ],
+              { duration: dur, easing: EASE_IO, fill: 'forwards' }
+            );
+            ea.onfinish = function () {
+              ea.cancel();
+              setTimeout(function () {
+                f.classList.remove('is-on');
+                setTimeout(function () { f.remove(); }, 350);
+              }, 700);
+              finishAndDrift(el, st, cu, ex, ey);
+            };
+          }, flyMs + hesMs);
+        }
+
+        /* =========================================================
+           ARCHETYPE 2: I-BEAM TEXT SWEEP + HIGHLIGHT (.hl) DRAG
+           ========================================================= */
+        function runTextSweep(el, st, r, cu, flyMs, hesMs) {
+          var sx = r.x;
+          var sy = r.y + Math.min(r.h * 0.45, 28);
+          var ex = r.x + r.w;
+          var ey = r.y + r.h * 0.65;
+          var dur = clamp(420 + r.w * 0.45, 450, 820);
+
+          var hl = el.querySelector('.hl');
+          var hlSingleLine = false;
+          if (hl) {
+            hlSingleLine = hl.getClientRects().length === 1;
+            hl.style.opacity = '0';
+          }
+
+          var start = startPointNear(sx, sy);
+          place(cu.c, start.x, start.y);
+          cu.c.classList.add('is-on');
+          flyCurved(cu.c, start.x, start.y, sx, sy, flyMs);
+
+          setTimeout(function () {
+            setTool(cu.c, 'ibeam');
+
+            /* Sapuan kursor teks (2 lintasan jika judul membungkus > 1 baris) */
+            var isMulti = r.h > 75;
+            var cursorFrames = isMulti ? [
+              { transform: 'translate3d(' + sx + 'px,' + (r.y + r.h * 0.25) + 'px,0)' },
+              { transform: 'translate3d(' + (r.x + r.w * 0.92) + 'px,' + (r.y + r.h * 0.25) + 'px,0)', offset: 0.46 },
+              { transform: 'translate3d(' + (r.x + r.w * 0.1) + 'px,' + (r.y + r.h * 0.72) + 'px,0)', offset: 0.54 },
+              { transform: 'translate3d(' + ex + 'px,' + (r.y + r.h * 0.72) + 'px,0)' }
+            ] : [
+              { transform: 'translate3d(' + sx + 'px,' + sy + 'px,0)' },
+              { transform: 'translate3d(' + ex + 'px,' + sy + 'px,0)' }
+            ];
+
+            var ca = cu.c.animate(cursorFrames, { duration: dur, easing: EASE_IO, fill: 'forwards' });
+            ca.onfinish = function () {
+              place(cu.c, ex, isMulti ? (r.y + r.h * 0.72) : sy);
+              ca.cancel();
+            };
+
+            var ea = el.animate(
+              [
+                { clipPath: 'inset(0 100% 0 0)', opacity: 1 },
+                { clipPath: 'inset(0 0% 0 0)', opacity: 1 }
+              ],
+              { duration: dur, easing: EASE_IO, fill: 'forwards' }
+            );
+
+            ea.onfinish = function () {
+              ea.cancel();
+
+              /* Jika ada kata ber-highlight (.hl), kursor balik menarik blok seleksi warna */
+              if (hl) {
+                var hr = docRect(hl);
+                var hStartX = hr.x;
+                var hEndX = hr.x + hr.w;
+                var hY = hr.y + hr.h * 0.5;
+                var curEndY = isMulti ? (r.y + r.h * 0.72) : sy;
+
+                flyCurved(cu.c, ex, curEndY, hStartX, hY, 220, 18);
+                setTimeout(function () {
+                  if (hlSingleLine) hl.style.display = 'inline-block';
+                  hl.style.opacity = '1';
+                  flyCurved(cu.c, hStartX, hY, hEndX, hY, 260, 4);
+                  var ha = hl.animate(
+                    hlSingleLine
+                      ? [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)' }]
+                      : [{ opacity: 0 }, { opacity: 1 }],
+                    { duration: 260, easing: EASE_OUT, fill: 'forwards' }
+                  );
+                  ha.onfinish = function () {
+                    ha.cancel();
+                    finishAndDrift(el, st, cu, hEndX, hY, function () {
+                      hl.style.display = '';
+                      hl.style.opacity = '';
+                      hl.style.clipPath = '';
+                    });
+                  };
+                }, 230);
+              } else {
+                finishAndDrift(el, st, cu, ex, isMulti ? (r.y + r.h * 0.72) : sy);
+              }
+            };
+          }, flyMs + hesMs);
+        }
+
+        /* =========================================================
+           ARCHETYPE 3: COMPONENT STAMP & CLICK RIPPLE
+           ========================================================= */
+        function runStamp(el, st, r, cu, flyMs, hesMs) {
+          var offsetX = randRange(-26, 26);
+          var offsetY = randRange(-28, -14);
+          var tilt = randRange(-2.5, 2.5);
+          var dropX = r.x + Math.min(r.w * 0.35, 64);
+          var dropY = r.y + r.h * 0.5;
+
+          var start = startPointNear(dropX + offsetX, dropY + offsetY);
+          place(cu.c, start.x, start.y);
+          cu.c.classList.add('is-on');
+          flyCurved(cu.c, start.x, start.y, dropX + offsetX, dropY + offsetY, flyMs);
+
+          setTimeout(function () {
+            setTool(cu.c, 'grab');
+            var dropDur = 360;
+
+            flyCurved(cu.c, dropX + offsetX, dropY + offsetY, dropX, dropY, dropDur, 8);
+
+            var ea = el.animate(
+              [
+                {
+                  opacity: 0,
+                  transform: 'translate3d(' + offsetX + 'px,' + offsetY + 'px,0) scale(0.92) rotate(' + tilt + 'deg)'
+                },
+                {
+                  opacity: 1,
+                  transform: 'translate3d(0px,0px,0) scale(1) rotate(0deg)'
+                }
+              ],
+              { duration: dropDur, easing: EASE_SPRING, fill: 'forwards' }
+            );
+
+            ea.onfinish = function () {
+              ea.cancel();
+              spawnRipple(st.person.tone, dropX, dropY);
+              finishAndDrift(el, st, cu, dropX, dropY);
+            };
+          }, flyMs + hesMs);
+        }
+
+        /* =========================================================
+           ARCHETYPE 4: TIMELINE NODE TAP + HORIZONTAL WIPE
+           ========================================================= */
+        function runNodeTap(el, st, r, cu, flyMs, hesMs) {
+          var tlItem = el.closest('.tl-item');
+          var nodeEl = tlItem ? tlItem.querySelector('.node') : null;
+          var nr = nodeEl ? docRect(nodeEl) : null;
+
+          var tapX = nr ? (nr.x + nr.w * 0.5) : (r.x - 10);
+          var tapY = nr ? (nr.y + nr.h * 0.5) : (r.y + 10);
+          var endX = r.x + Math.min(r.w * 0.75, 220);
+          var endY = r.y + Math.min(r.h * 0.5, 16);
+          var dur = clamp(380 + r.w * 0.3, 400, 720);
+
+          var start = startPointNear(tapX, tapY);
+          place(cu.c, start.x, start.y);
+          cu.c.classList.add('is-on');
+          flyCurved(cu.c, start.x, start.y, tapX, tapY, flyMs);
+
+          setTimeout(function () {
+            spawnRipple(st.person.tone, tapX, tapY);
+            if (nodeEl) {
+              nodeEl.animate(
+                [
+                  { transform: 'scale(1)' },
+                  { transform: 'scale(1.65)', offset: 0.45 },
+                  { transform: 'scale(1)' }
+                ],
+                { duration: 360, easing: EASE_OUT }
+              );
+            }
+
+            flyCurved(cu.c, tapX, tapY, endX, endY, dur, 14);
+            var ea = el.animate(
+              [
+                { clipPath: 'inset(0 100% 0 0)', opacity: 1 },
+                { clipPath: 'inset(0 0% 0 0)', opacity: 1 }
+              ],
+              { duration: dur, easing: EASE_IO, fill: 'forwards' }
+            );
+            ea.onfinish = function () {
+              ea.cancel();
+              finishAndDrift(el, st, cu, endX, endY);
+            };
+          }, flyMs + hesMs);
+        }
+
+        /* =========================================================
+           ARCHETYPE 5: BLOCK REVEAL + SMART ALIGNMENT MICRO-NUDGE
+           ========================================================= */
+        function runNudge(el, st, r, cu, flyMs, hesMs) {
+          var sx = r.x + 12;
+          var sy = r.y + 14;
+          var nudgeShift = rand() < 0.5 ? 6 : -6;
+          var dur = clamp(420 + r.h * 1.1, 440, 760);
+
+          var start = startPointNear(sx, sy);
+          place(cu.c, start.x, start.y);
+          cu.c.classList.add('is-on');
+          flyCurved(cu.c, start.x, start.y, sx, sy, flyMs);
+
+          setTimeout(function () {
+            var ea = el.animate(
+              [
+                { clipPath: 'inset(0 0 100% 0)', opacity: 1, transform: 'translate3d(' + nudgeShift + 'px,0,0)' },
+                { clipPath: 'inset(0 0 0% 0)', opacity: 1, transform: 'translate3d(' + nudgeShift + 'px,0,0)', offset: 0.72 },
+                { clipPath: 'inset(0 0 0% 0)', opacity: 1, transform: 'translate3d(0px,0,0)' }
+              ],
+              { duration: dur, easing: EASE_OUT, fill: 'forwards' }
+            );
+
+            setTimeout(function () {
+              spawnGuide(r.x, r.y, r.h);
+              flyCurved(cu.c, sx, sy, sx - nudgeShift, sy + 4, 180, 3);
+            }, dur * 0.65);
+
+            ea.onfinish = function () {
+              ea.cancel();
+              finishAndDrift(el, st, cu, sx - nudgeShift, sy + 4);
+            };
+          }, flyMs + hesMs);
+        }
+
+        /* --- Dispatcher utama --- */
+        function build(el, st, delay) {
+          var r = docRect(el);
+          if (r.w === 0 && r.h === 0) {
+            el.classList.add('is-built');
+            st.built = true;
+            return;
+          }
+
+          st.state = 'building';
+          var p = st.person;
+          var prof = st.profile;
+          var flyMs = Math.round(randRange(380, 520) * prof.flyScale);
+          var hesMs = Math.round(randRange(prof.hesitate[0], prof.hesitate[1]));
+
+          setTimeout(function () {
+            var c = makeCursor(p);
+            var cu = { c: c, p: p, f: null, msgT: null };
+            st.cursor = cu;
+
+            if (st.archetype === 'box4') runBox4(el, st, r, cu, flyMs, hesMs);
+            else if (st.archetype === 'textSweep') runTextSweep(el, st, r, cu, flyMs, hesMs);
+            else if (st.archetype === 'stamp') runStamp(el, st, r, cu, flyMs, hesMs);
+            else if (st.archetype === 'nodeTap') runNodeTap(el, st, r, cu, flyMs, hesMs);
+            else runNudge(el, st, r, cu, flyMs, hesMs);
+          }, delay);
+        }
+
+        /* --- Inisialisasi state & kepribadian tiap elemen --- */
+        var revealList = document.querySelectorAll('.reveal');
+        revealList.forEach(function (el, idx) {
+          var tone = getTone(el) || TONES[idx % TONES.length];
+          var person = {
+            name: getUniqueAgentName(),
+            tone: tone,
+            msg: MESSAGES[idx % MESSAGES.length]
+          };
+          states.set(el, {
+            built: false,
+            state: 'idle',
+            visible: false,
+            cursor: null,
+            person: person,
+            archetype: detectArchetype(el),
+            profile: PROFILES[idx % PROFILES.length]
+          });
+        });
+
+        var io = new IntersectionObserver(function (entries) {
+          var order = 0;
+          entries.forEach(function (entry) {
+            var el = entry.target;
+            var st = states.get(el);
+            if (!st) return;
+            if (entry.isIntersecting) {
+              st.visible = true;
+              if (!st.built && st.state !== 'building') {
+                var organicJitter = randRange(0, 110);
+                var delay = Math.min(order++ * 85 + organicJitter, 880);
+                build(el, st, delay);
+              }
+            } else {
+              st.visible = false;
+              if (st.state !== 'building' && st.cursor) {
+                release(st);
+              }
+            }
+          });
+        }, { rootMargin: '0px 0px -8% 0px' });
+
+        states.forEach(function (_, el) { io.observe(el); });
+
+        document.addEventListener('visibilitychange', function () {
+          layer.style.visibility = document.hidden ? 'hidden' : '';
+        });
+      }
+
+      /* ---------- Init ---------- */
+      function init() {
+        initTheme();
+        initMobileMenu();
+        initScrollSpy();
+        initNavbarScroll();
+        initCopyAndToast();
+
+        try {
+          initMultiplayer();
+        } catch (err) {
+          root.classList.remove('mp-on');
+          if (window.console) console.warn('Kursor multiplayer dinonaktifkan:', err);
+        }
+
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      }
+
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+      else init();
+    })();
