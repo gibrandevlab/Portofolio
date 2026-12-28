@@ -85,7 +85,7 @@
     try {
       var saved = localStorage.getItem('theme');
       var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      if (saved === 'dark' || (!saved && prefersDark)) d.classList.add('dark');
+      if (saved !== 'light') d.classList.add('dark');
     } catch (e) {}
     d.classList.add('mp-on');
   })();
@@ -128,21 +128,16 @@
   <!-- INTRO PARALLAX: INCURSION -->
   <div class="inc">
     <div class="inc-stage">
-      <img class="inc-layer" data-n="1" data-zoom="0.14" data-move="-0.04" data-depth="6" src="img/incursion/layer-1.webp" alt="">
-      <img class="inc-layer" data-n="2" data-zoom="0.72" data-move="0.24" data-depth="12" src="img/incursion/layer-2.webp" alt="">
-      <img class="inc-layer" data-n="3" data-zoom="0.45" data-move="0.06" data-depth="18" src="img/incursion/layer-3.webp" alt="">
-      <img class="inc-layer" data-n="4" data-zoom="0.25" data-move="0.04" data-depth="12" src="img/incursion/layer-4.webp" alt="">
-      <img class="inc-layer" data-n="5" data-zoom="0.55" data-move="0.08" data-depth="22" src="img/incursion/layer-5.webp" alt="">
-      <img class="inc-layer" data-n="6" data-zoom="0.95" data-move="-0.42" data-depth="42" src="img/incursion/layer-6.webp" alt="">
-      <img class="inc-layer" data-n="7" data-zoom="1.55" data-move="0.28" data-depth="32" src="img/incursion/layer-7.webp" alt="">
-      <div class="inc-vignette" aria-hidden="true"></div>
-      <div class="inc-title" aria-hidden="true">
-        <span class="inc-title-name">Afwan Gibran</span>
-        <span class="inc-title-sub">Full-Stack Developer</span>
-      </div>
+      <img class="inc-layer" data-n="1" data-zoom="0.12" data-move="0" data-depth="4" src="img/incursion/layer-1.webp" alt="">
+      <img class="inc-layer" data-n="2" data-zoom="0.55" data-move="0.12" data-depth="10" src="img/incursion/layer-2.webp" alt="">
+      <img class="inc-layer" data-n="3" data-zoom="0.35" data-move="0.05" data-depth="14" src="img/incursion/layer-3.webp" alt="">
+      <img class="inc-layer" data-n="4" data-zoom="0.2" data-move="0.05" data-depth="10" src="img/incursion/layer-4.webp" alt="">
+      <img class="inc-layer" data-n="5" data-zoom="0.45" data-move="0.12" data-depth="18" src="img/incursion/layer-5.webp" alt="">
+      <img class="inc-layer" data-n="6" data-zoom="0.5" data-move="-0.35" data-depth="34" src="img/incursion/layer-6.webp" alt="">
+      <img class="inc-layer" data-n="7" data-zoom="1.2" data-move="0.25" data-depth="28" src="img/incursion/layer-7.webp" alt="">
+      <p class="inc-title" aria-hidden="true">INCURSION</p>
       <div class="inc-glow" aria-hidden="true"></div>
       <div class="inc-white" aria-hidden="true"></div>
-      <span class="inc-cue" aria-hidden="true">Scroll ↓</span>
       <a class="inc-skip" href="#main-content">Lewati intro ↓</a>
     </div>
   </div>

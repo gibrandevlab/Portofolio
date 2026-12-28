@@ -1,29 +1,34 @@
 /* ===== Tema Incursion: dua dunia bertabrakan (bara vs cyan) ===== */
-:root{--bg:#FBF9F7;--surface:#F2EDEA;--blue:#D9442F;--blue-soft:#FDEBE6;--blue-ink:#A82D1C;--focus:#D9442F}
-.dark{--bg:#090A10;--surface:#10111A;--card:#171824;--blue:#FF6A4D;--blue-soft:#2A1416;--blue-ink:#FF9B85;--focus:#5FD9FF}
+/* warna diambil dari foto: biru senja + jingga bara */
+:root{--bg:#F6F1EB;--surface:#ECE5DE;--card:#FFFCF8;--text:#16232D;--muted:#55656F;--hairline:rgba(22,35,45,.14);--ink:#16232D;--on-ink:#F6F1EB;--focus:#B4602F}
+.dark{--bg:#0E1820;--surface:#132029;--card:#1A2A35;--text:#F3ECE4;--muted:#9FB0BA;--hairline:rgba(214,232,240,.13);--ink:#F3ECE4;--on-ink:#0E1820;--focus:#F0A469}
+/* semua warna proyek diringkas jadi dua keluarga: bara dan teal */
+:root,[data-tone]{--blue:#3F7F93;--blue-soft:#E2ECEE;--blue-ink:#285E70}
+[data-tone]{--t:#3F7F93;--t-soft:#E6EDEC;--t-ink:#285E70;--t-on:#fff}
+[data-tone="orange"],[data-tone="coral"],[data-tone="yellow"],[data-tone="pink"]{--t:#C26A38;--t-soft:#F6E6D9;--t-ink:#93481F;--t-on:#fff}
+.dark,.dark [data-tone]{--blue:#7FB6C6;--blue-soft:#172C37;--blue-ink:#9CCBD8}
+.dark [data-tone]{--t:#7FB6C6;--t-soft:#16262F;--t-ink:#9CCBD8;--t-on:#0E1820}
+.dark [data-tone="orange"],.dark [data-tone="coral"],.dark [data-tone="yellow"],.dark [data-tone="pink"]{--t:#F0A469;--t-soft:#242428;--t-ink:#F5BB8C;--t-on:#0E1820}
 
 /* ===== Intro parallax ===== */
-.inc{position:relative;height:400vh;z-index:36;background:#05060c}
-.inc-stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;isolation:isolate;background:#05060c}
-.inc-layer{position:absolute;top:-4%;left:-4%;width:108%;height:108%;object-fit:cover;object-position:center bottom;transform-origin:center 75%;pointer-events:none;will-change:transform,opacity,filter}
+.inc{position:relative;height:420vh;z-index:36;background:#05060c}
+.inc-stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;isolation:isolate}
+.inc-layer{max-width:none;position:absolute;top:0;left:-3%;width:106%;height:100%;object-fit:cover;object-position:center bottom;transform-origin:center 75%;pointer-events:none;will-change:transform}
 .inc-layer[data-n="2"],.inc-layer[data-n="3"]{object-position:center top;transform-origin:center 30%}
-.inc-layer[data-n="6"]{transform-origin:center center}
-.inc-layer[data-n="7"]{transform-origin:center 68%}
-@media (orientation:portrait){.inc-layer[data-n="4"],.inc-layer[data-n="5"],.inc-layer[data-n="7"]{top:auto;bottom:-2%;height:66%;transform-origin:center bottom}}
-.inc-vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 75% 75% at 50% 45%,transparent 40%,rgba(5,6,12,.55) 100%)}
-.inc-title{position:absolute;inset:14% 1rem auto;text-align:center;color:#fff;pointer-events:none;will-change:transform,opacity}
-.inc-title-name{display:block;font-size:clamp(2rem,7vw,5.2rem);font-weight:600;letter-spacing:.22em;text-transform:uppercase;text-shadow:0 4px 36px rgba(0,0,0,.65)}
-.inc-title-sub{display:block;margin-top:.75rem;font-size:clamp(.75rem,1.4vw,.95rem);letter-spacing:.28em;text-transform:uppercase;color:rgba(255,255,255,.78);text-shadow:0 2px 16px rgba(0,0,0,.6)}
-.inc-glow,.inc-white{position:absolute;inset:0;pointer-events:none;opacity:0;will-change:transform,opacity}
-.inc-glow{background:radial-gradient(circle at 50% 46%,rgba(255,248,236,.95) 0%,rgba(255,190,130,.65) 18%,rgba(95,217,255,.28) 36%,transparent 65%)}
-.inc-white{background:var(--bg)}
-.inc-skip{position:absolute;right:1rem;bottom:calc(1rem + env(safe-area-inset-bottom));padding:.6rem 1rem;border-radius:99px;font-size:13px;color:#fff;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(8px);transition:background .2s ease}
-.inc-skip:hover{background:rgba(0,0,0,.68)}
-.inc-cue{position:absolute;left:50%;bottom:calc(1.25rem + env(safe-area-inset-bottom));transform:translateX(-50%);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.75);pointer-events:none;text-shadow:0 2px 12px rgba(0,0,0,.6);will-change:opacity}
+@media (orientation:portrait){.inc-layer[data-n="4"],.inc-layer[data-n="5"],.inc-layer[data-n="7"]{top:auto;bottom:0;height:62%;transform-origin:center bottom}}
+.inc-title{position:absolute;inset:6% 1rem auto;text-align:center;color:#fff;font-size:clamp(2.2rem,9vw,7rem);font-weight:600;letter-spacing:.18em;text-shadow:0 2px 30px rgba(0,0,0,.6)}
+.inc-glow,.inc-white{position:absolute;inset:0;pointer-events:none;opacity:0}
+.inc-glow{background:radial-gradient(circle at 50% 48%,#fff 0,#fff6e8 12%,rgba(255,190,130,.65) 28%,transparent 60%)}
+.inc-white{background:#fff}
+.inc-skip{position:absolute;right:1rem;bottom:calc(1rem + env(safe-area-inset-bottom));padding:.6rem 1rem;border-radius:99px;font-size:13px;color:#fff;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.3)}
 
-/* ===== Sambungan halus ke website ===== */
-.inc-after{height:0;margin:0;padding:0;pointer-events:none}
-#main-content>section:first-child{background-image:radial-gradient(ellipse 45% 55% at 0 20%,rgba(255,106,77,.16),transparent),radial-gradient(ellipse 45% 55% at 100% 75%,rgba(56,200,255,.16),transparent);-webkit-mask-image:none;mask-image:none}
-.tile:hover{box-shadow:-10px 8px 34px rgba(255,106,77,.14),10px 8px 34px rgba(56,200,255,.14)}
+/* ===== Sambungan cahaya ke website ===== */
+.inc-after{height:45vh;margin-bottom:-1px;background:linear-gradient(#fff,#F8E3CF 35%,var(--bg))}
+.dark .inc-after{background:linear-gradient(#fff 0,#F3C6A0 18%,#8C7B78 40%,#35505F 65%,var(--bg))}
+/* hero menyambung ke foto: pegunungan samar di bawah */
+#main-content>section:first-child{position:relative;isolation:isolate;-webkit-mask-image:none;mask-image:none;background-image:none}
+#main-content>section:first-child::after{content:"";position:absolute;inset:auto 0 0;height:70%;z-index:-1;pointer-events:none;background:url("../img/incursion/layer-4.webp") center bottom/cover;opacity:.3;-webkit-mask-image:linear-gradient(transparent,#000 45%,#000 70%,transparent);mask-image:linear-gradient(transparent,#000 45%,#000 70%,transparent)}
+.tile:hover{box-shadow:-10px 8px 34px rgba(240,164,105,.16),10px 8px 34px rgba(127,182,198,.16)}
 
-@media (prefers-reduced-motion:reduce){.inc{height:100vh}.inc-cue{display:none}.inc-after{display:none}}
+@media (prefers-reduced-motion:reduce){.inc{height:100vh}.inc-after{display:none}}
+@media (orientation:portrait){.inc-layer[data-n="6"]{width:170%;left:-35%;top:16%;height:auto}}

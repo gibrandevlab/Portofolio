@@ -4,13 +4,10 @@
   var stage = scene.querySelector('.inc-stage');
   var layers = stage.querySelectorAll('.inc-layer');
   var title = stage.querySelector('.inc-title');
-  var cue = stage.querySelector('.inc-cue');
   var glow = stage.querySelector('.inc-glow');
   var white = stage.querySelector('.inc-white');
   var still = window.matchMedia('(prefers-reduced-motion: reduce)');
-  var mouse = 0, curMouse = 0;
-  var targetP = 0, curP = 0;
-  var rafId = null;
+  var mouse = 0, busy = false;
 
   /* gambar sementara kalau file asli belum ada */
   var shapes = [
@@ -31,103 +28,27 @@
     if (img.complete && !img.naturalWidth) fallback();
   });
 
-  function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
-  function ease(v) { v = clamp(v, 0, 1); return v * v * (3 - 2 * v); }
+  function ease(v) { v = Math.min(1, Math.max(0, v)); return v * v * (3 - 2 * v); }
 
-  function readTarget() {
+  function render() {
+    busy = false;
     var range = scene.offsetHeight - stage.offsetHeight;
-    targetP = still.matches || range <= 0 ? 0 : clamp(-scene.getBoundingClientRect().top / range, 0, 1);
-  }
-
-  function apply(p, mx) {
+    var p = still.matches || range <= 0 ? 0 : Math.min(1, Math.max(0, -scene.getBoundingClientRect().top / range));
     var h = stage.offsetHeight;
-    var pSlow = ease(p);
-
     layers.forEach(function (l) {
-      var n = parseInt(l.dataset.n, 10);
-      var zoom = parseFloat(l.dataset.zoom) || 0;
-      var move = parseFloat(l.dataset.move) || 0;
-      var depth = parseFloat(l.dataset.depth) || 0;
-      var x = still.matches ? 0 : mx * depth;
-      var y = p * move * h;
-      var s = 1 + pSlow * zoom;
-      var rot = 0;
-      var op = 1;
-      var blur = 0;
-
-      if (n === 6) {
-        /* puing batu: melesat melewati kamera */
-        rot = p * 4.5;
-        op = 1 - ease((p - 0.72) / 0.25);
-      } else if (n === 7) {
-        /* karakter di tebing: kamera berjalan melewatinya */
-        s = 1 + ease(p / 0.85) * zoom;
-        blur = ease((p - 0.45) / 0.35) * 6;
-        op = 1 - ease((p - 0.58) / 0.28);
-      } else if (n === 2) {
-        /* planet bumi: makin dekat lalu larut dalam cahaya */
-        op = 1 - ease((p - 0.82) / 0.18);
-      }
-
-      l.style.transform = 'translate3d(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px,0) scale(' + s.toFixed(4) + ')' + (rot ? ' rotate(' + rot.toFixed(2) + 'deg)' : '');
-      l.style.opacity = op.toFixed(3);
-      l.style.filter = blur > 0.05 ? 'blur(' + blur.toFixed(2) + 'px)' : 'none';
+      var x = still.matches ? 0 : mouse * l.dataset.depth;
+      l.style.transform = 'translate3d(' + x + 'px,' + (p * l.dataset.move * h) + 'px,0) scale(' + (1 + p * l.dataset.zoom) + ')';
     });
-
-    if (title) {
-      var tOut = ease(p / 0.28);
-      title.style.opacity = (1 - tOut).toFixed(3);
-      title.style.transform = 'translate3d(0,' + (-tOut * 28).toFixed(1) + 'px,0) scale(' + (1 - tOut * 0.05).toFixed(3) + ')';
-    }
-    if (cue) {
-      cue.style.opacity = (1 - ease(p / 0.12)).toFixed(3);
-    }
-    if (glow) {
-      var gIn = ease((p - 0.48) / 0.32);
-      var gOut = ease((p - 0.82) / 0.18);
-      glow.style.opacity = (gIn * (1 - gOut * 0.85)).toFixed(3);
-      glow.style.transform = 'scale(' + (0.35 + ease((p - 0.45) / 0.5) * 3.2).toFixed(3) + ')';
-    }
-    if (white) {
-      white.style.opacity = ease((p - 0.72) / 0.24).toFixed(3);
-    }
+    title.style.opacity = 1 - ease(p / 0.3);
+    glow.style.opacity = ease((p - 0.5) / 0.3);
+    glow.style.transform = 'scale(' + (0.4 + ease((p - 0.5) / 0.45) * 3) + ')';
+    white.style.opacity = ease((p - 0.78) / 0.18);
   }
-
-  function tick() {
-    rafId = null;
-    if (still.matches) {
-      curP = 0;
-      curMouse = 0;
-      apply(0, 0);
-      return;
-    }
-    curP += (targetP - curP) * 0.12;
-    curMouse += (mouse - curMouse) * 0.08;
-    if (Math.abs(targetP - curP) < 0.0005) curP = targetP;
-    if (Math.abs(mouse - curMouse) < 0.0005) curMouse = mouse;
-
-    apply(curP, curMouse);
-
-    if (curP !== targetP || curMouse !== mouse) {
-      rafId = requestAnimationFrame(tick);
-    }
-  }
-
-  function schedule() {
-    readTarget();
-    if (!rafId) rafId = requestAnimationFrame(tick);
-  }
-
-  window.addEventListener('scroll', schedule, { passive: true });
-  window.addEventListener('resize', schedule);
+  function request() { if (!busy) { busy = true; requestAnimationFrame(render); } }
+  window.addEventListener('scroll', request, { passive: true });
+  window.addEventListener('resize', request);
   window.addEventListener('pointermove', function (e) {
-    if (e.pointerType === 'mouse') {
-      mouse = 0.5 - e.clientX / window.innerWidth;
-      if (!rafId) rafId = requestAnimationFrame(tick);
-    }
+    if (e.pointerType === 'mouse') { mouse = 0.5 - e.clientX / window.innerWidth; request(); }
   }, { passive: true });
-
-  readTarget();
-  curP = targetP;
-  apply(curP, 0);
+  render();
 })();
