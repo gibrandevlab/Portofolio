@@ -32,3 +32,5 @@
 
 @media (prefers-reduced-motion:reduce){.inc{height:100vh}.inc-after{display:none}}
 @media (orientation:portrait){.inc-layer[data-n="6"]{width:170%;left:-35%;top:16%;height:auto}}
+.inc-title{letter-spacing:-.02em;line-height:1.05;font-size:clamp(2.4rem,7vw,5.5rem)}.inc-title small{display:block;margin-top:.6rem;font-size:clamp(.8rem,1.6vw,1.1rem);font-weight:500;letter-spacing:.3em;text-transform:uppercase}
+.inc-title{inset:4% 1rem auto;font-size:clamp(2.2rem,5vw,4.2rem)}.inc-title small{margin-top:.3rem}
